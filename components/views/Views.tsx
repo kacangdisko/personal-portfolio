@@ -373,26 +373,33 @@ function Contact() {
 /* ═══════════ Resume ═══════════ */
 
 function Resume() {
-  const [pageCount, setPageCount] = useState<number | null>(null);
-
   return (
     <>
       <div className="resume-bar">
-        <div>
-          <div className="eyebrow" style={{ margin: 0 }}>
-            Resume
-          </div>
-          <div style={{ fontSize: 12, color: "var(--ink-faint)" }}>
-            resume.pdf
-            {pageCount !== null ? ` · ${pageCount} page${pageCount === 1 ? "" : "s"}` : ""}
-          </div>
+        <div className="eyebrow" style={{ margin: 0 }}>
+          Resume
         </div>
         <a className="btn primary" href="/resume.pdf" download>
+          <svg
+            viewBox="0 0 24 24"
+            width="13"
+            height="13"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 20h14" />
+          </svg>
           Download PDF
         </a>
       </div>
 
-      <ResumeViewer src="/resume.pdf" onLoaded={setPageCount} />
+      <ResumeViewer src="/resume.pdf" />
     </>
   );
 }
