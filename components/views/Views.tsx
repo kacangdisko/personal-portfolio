@@ -302,7 +302,7 @@ function Experience() {
       </div>
 
       <hr className="rule" />
-      <div className="eyebrow">Certifications and volunteering</div>
+      <div className="eyebrow">Certifications &amp; community</div>
       <div className="certlist">
         {certifications.map((c) => (
           <div className="cert" key={c.title}>

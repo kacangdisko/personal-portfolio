@@ -6,7 +6,7 @@ export const projects: Project[] = [
     title: "Boomer to Gen Alpha Style Transfer",
     tagline:
       "A 24,885-pair parallel corpus and five fine-tuned seq2seq models for generational style transfer.",
-    role: "Project lead — dataset design, fine-tuning experiments",
+    role: "Project Lead, Dataset Generation, Experimentation",
     team: "Team of 3",
     period: "2026",
     stack: [
@@ -14,18 +14,18 @@ export const projects: Project[] = [
       "PyTorch",
       "Transformers",
       "T5 / FLAN-T5 / BART",
-      "Gemini 2.5 Flash Lite",
+      "Gemini API",
       "Hugging Face Spaces",
     ],
     image: "/images/projects/style-transfer.jpg",
     imageAlt:
       "The Boomer to Gen Alpha style transfer demo, showing an input sentence and its rewritten output.",
-    body: "Generational slang drifts fast enough that a model trained on general English rewrites it into something nobody says. We built a parallel English corpus of 24,885 sentence pairs through a Gemini 2.5 Flash Lite generation pipeline, then fine-tuned and benchmarked five encoder-decoder models across the T5, FLAN-T5, and BART families under one fixed training configuration.",
+    body: "Generational slang drifts fast enough that a model trained on general English rewrites it into something nobody says. I led a 3-person team to engineer an LLM synthetic data pipeline (Gemini API) with automated filtering and validation, building a 24,885-pair parallel English corpus, then fine-tuned and benchmarked five T5, FLAN-T5, and BART models under one fixed training configuration.",
     highlights: [
-      "bart-base led on held-out test data: 19.20 BLEU, 41.67 chrF, 0.446 ROUGE-L",
-      "Scored 3.17 / 4 on fluency in a 10-rater human evaluation",
-      "Winning model deployed as a public Hugging Face Space",
-      "I owned dataset design and ran every fine-tuning experiment",
+      "bart-base led held-out tests: 19.20 BLEU, 41.67 chrF, 0.446 ROUGE-L",
+      "Scored 3.17 / 4 on fluency across 10 human raters",
+      "Winning model deployed on Hugging Face Spaces",
+      "Led dataset generation and ran the fine-tuning experiments",
     ],
     githubRepo: "kacangdisko/styletransfer-nlp",
     links: [{ label: "Repository", href: "https://github.com/kacangdisko/styletransfer-nlp" }],
@@ -33,9 +33,9 @@ export const projects: Project[] = [
 
   {
     slug: "bansos",
-    title: "BanSos",
+    title: "BanSos: Flood Risk and Community Reporting Platform",
     tagline: "Flood risk scoring and community reporting for Jakarta neighbourhoods.",
-    role: "Project leader — ideation, risk model",
+    role: "Project Leader, Ideator, Risk Model",
     team: "Team of 4",
     period: "2026",
     stack: [
@@ -67,20 +67,19 @@ export const projects: Project[] = [
 
   {
     slug: "burnoutcheck",
-    title: "BurnoutCheck",
-    tagline:
-      "Developer burnout risk from daily work and lifestyle inputs, without storing any of it.",
-    role: "Experimentation, UI design, report writing",
+    title: "BurnoutCheck: Developer Burnout Prediction",
+    tagline: "A web tool predicting developer burnout risk from daily work and lifestyle inputs.",
+    role: "Experimentation, UI Design, Report Writing",
     team: "Team of 4",
     period: "2026",
     stack: ["Python", "scikit-learn", "React", "Tailwind CSS"],
     image: "/images/projects/burnoutcheck.jpg",
     imageAlt: "The BurnoutCheck input form and its risk result state.",
-    body: "Burnout self-assessments tend to ask you to hand over a lot of personal data to find out something you half suspect already. BurnoutCheck predicts burnout risk from daily work and lifestyle inputs in a privacy-conscious way, and is honest about being an indicator rather than a diagnosis.",
+    body: "Built a web tool predicting developer burnout risk from daily work and lifestyle inputs. We trained and compared classical machine learning models to build a soft-voting ensemble, paired with a React and Tailwind CSS interface featuring dynamic UI states.",
     highlights: [
-      "Soft-voting ensemble of six classical models: 80.8% accuracy, 0.804 macro F1",
-      "About 3 points above the strongest individual model in the ensemble",
-      "Ran model experimentation and designed the React + Tailwind interface",
+      "Soft-voting ensemble of five classical models: 80.8% accuracy, 0.804 macro F1",
+      "About 3 points above the strongest individual model",
+      "Ran model experimentation and designed the React + Tailwind interface with dynamic UI states",
       "Authored the final project report",
     ],
     githubRepo: "kacangdisko/Burnout_prediction",

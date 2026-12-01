@@ -46,41 +46,47 @@ export const stack: StackGroup[] = [
     items: ["Python", "SQL", "C", "Java", "JavaScript", "TypeScript"],
   },
   {
-    group: "Machine Learning",
+    group: "Machine Learning & AI",
     items: [
       "PyTorch",
       "TensorFlow",
       "Transformers",
-      "Vision Transformers",
       "LoRA / PEFT",
+      "Multimodal AI",
       "seq2seq fine-tuning",
     ],
   },
   {
-    group: "Data",
-    items: ["pandas", "NumPy", "matplotlib", "seaborn", "GeoPandas"],
-  },
-  {
     group: "Engineering",
-    items: ["FastAPI", "React", "Tailwind CSS", "Git", "GitHub Actions"],
+    items: ["FastAPI", "Git", "React", "Tailwind CSS"],
   },
   {
     group: "Design",
     items: ["Figma"],
   },
   {
-    group: "Spoken",
+    group: "Spoken Languages",
     display: "text",
-    items: ["Bahasa Indonesia (native)", "English (professional working proficiency)"],
+    items: ["Bahasa Indonesia (Native)", "English (Professional working proficiency)"],
   },
 ];
 
 export const certifications: Certification[] = [
+  {
+    title: "Escort Division",
+    issuer: "International Collegiate Programming Contest Asia Jakarta 2026",
+    date: "Nov 2026",
+  },
+  {
+    title: "Master of Ceremony",
+    issuer: "BINUS Computer Science Festival",
+    date: "Sep 2026",
+  },
   { title: "Data Analysis Course", issuer: "Udemy", date: "Sep 2026" },
   { title: "Azure AI Fundamentals", issuer: "Microsoft", date: "Mar 2026" },
   {
     title: "Event Division Volunteer",
-    issuer: "ICPC Asia Jakarta 2025",
+    issuer: "International Collegiate Programming Contest Asia Jakarta 2025",
     date: "Nov 2025",
   },
   { title: "Building Conversational AI Applications", issuer: "NVIDIA", date: "Aug 2025" },

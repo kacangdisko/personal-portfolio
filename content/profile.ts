@@ -17,7 +17,7 @@ export const profile: Profile = {
   education: [
     {
       school: "Bina Nusantara University",
-      credential: "B.Sc. Computer Science, Intelligent Systems",
+      credential: "Bachelor of Computer Science, Intelligent Systems",
       detail: "GPA 3.51 / 4.00",
       location: "Jakarta, Indonesia",
       period: "Aug 2024 — Expected 2028",
