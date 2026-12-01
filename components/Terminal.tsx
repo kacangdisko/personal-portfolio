@@ -23,13 +23,6 @@ type LineSpec =
 
 type Line = LineSpec & { id: number };
 
-const BOOT_LINES: { text: string; cls: string }[] = [
-  { text: "welcome!", cls: "dim" },
-  { text: "loading profile… ok", cls: "dim" },
-  { text: "mounting /projects /research /experience… ok", cls: "dim" },
-  { text: "ready.", cls: "ok" },
-];
-
 const Prompt = () => (
   <>
     <span className="prompt-path">~</span> <span className="prompt-sym">%</span>
@@ -102,13 +95,6 @@ export default function Terminal({ onOpen, onFocus, isActive }: Props) {
         setBooting(false);
         return;
       }
-
-      for (const l of BOOT_LINES) {
-        push({ kind: "text", text: l.text, cls: l.cls });
-        await wait(230);
-      }
-      push({ kind: "spacer" });
-      await wait(200);
 
       const word = "whoami";
       for (let i = 1; i <= word.length; i++) {
@@ -231,7 +217,7 @@ export default function Terminal({ onOpen, onFocus, isActive }: Props) {
           />
           <button className="light green" type="button" aria-label="Zoom terminal" disabled />
         </div>
-        <span className="title">{profile.shortName} — zsh — 80&times;24</span>
+        <span className="title">Terminal</span>
       </div>
 
       <div

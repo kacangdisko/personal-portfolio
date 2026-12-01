@@ -3,7 +3,7 @@ import type { Profile } from "@/lib/types";
 export const profile: Profile = {
   name: "Dzaky Rizha Anargya",
   shortName: "dzaky",
-  tagline: "Computer Science undergraduate — Intelligent Systems",
+  tagline: "Computer Science undergraduate | Intelligent Systems",
   location: "Jakarta, Indonesia",
 
   bio: [

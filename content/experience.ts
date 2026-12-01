@@ -4,7 +4,7 @@ export const experience: Role[] = [
   {
     id: "himti-education",
     role: "General Manager of Education",
-    org: "HIMTI — Himpunan Mahasiswa Teknik Informatika",
+    org: "HIMTI | Himpunan Mahasiswa Teknik Informatika",
     period: "Feb 2026 — Present",
     notes: [
       "Lead an Education commission of 152 activists across 7 regional campuses: Kemanggisan, Alam Sutera, Bekasi, Bandung, Semarang, Malang and Medan.",
@@ -23,7 +23,7 @@ export const experience: Role[] = [
   {
     id: "pkm-secretary",
     role: "Secretary, Pengabdian Kepada Masyarakat 2025",
-    org: "HIMTI — Himpunan Mahasiswa Teknik Informatika",
+    org: "HIMTI | Himpunan Mahasiswa Teknik Informatika",
     period: "Jul 2025 — Oct 2025",
     notes: [
       "Drafted official correspondence, event proposals and partnership letters, and kept communication flowing between internal committees and external institutions.",
@@ -32,7 +32,7 @@ export const experience: Role[] = [
   {
     id: "hishot-coordinator",
     role: "Coordinator, Domestic Study Tour (HISHOT 2025)",
-    org: "HIMTI — Himpunan Mahasiswa Teknik Informatika",
+    org: "HIMTI | Himpunan Mahasiswa Teknik Informatika",
     period: "Mar 2025 — Oct 2025",
     notes: [
       "Led a 4-person team organising an academic study tour to Garena Indonesia, securing the partnership and managing logistics, scheduling and participant coordination.",

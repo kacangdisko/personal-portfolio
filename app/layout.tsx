@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     title: profile.name,
     description: `${profile.tagline}`,
     url: SITE_URL,
-    siteName: `${profile.name} — Portfolio`,
+    siteName: `${profile.name} | Portfolio`,
     type: "profile",
     locale: "en_US",
   },
