@@ -55,12 +55,6 @@ export const commands: Command[] = [
     aliases: ["?", "commands", "menu"],
     desc: "This list.",
   },
-  {
-    name: "clear",
-    view: null,
-    aliases: ["cls"],
-    desc: "Clear the terminal.",
-  },
 ];
 
 /** Every name and alias mapped to its command. */
@@ -95,7 +89,7 @@ export const viewTitles: Record<ViewKey, string> = {
   stack: "Tech Stack",
   contact: "Contact",
   resume: "Resume",
-  help: "Commands",
+  help: "Shortcuts",
 };
 
 /** Easter eggs. Not in `help` — finding them is the point. */

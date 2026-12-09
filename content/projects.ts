@@ -27,6 +27,11 @@ export const projects: Project[] = [
       "Winning model deployed on Hugging Face Spaces",
       "Led dataset generation and ran the fine-tuning experiments",
     ],
+    metrics: [
+      { value: "24,885 pairs", label: "Parallel corpus" },
+      { value: "19.20 BLEU", label: "bart-base (41.67 chrF)" },
+      { value: "3.17 / 4", label: "Human fluency rating" },
+    ],
     githubRepo: "kacangdisko/styletransfer-nlp",
     links: [{ label: "Repository", href: "https://github.com/kacangdisko/styletransfer-nlp" }],
   },
@@ -59,6 +64,10 @@ export const projects: Project[] = [
       "Coordinated a FastAPI backend, React + TypeScript frontend, and Supabase data layer",
       "Shipped with Docker and GitHub Actions CI/CD",
     ],
+    metrics: [
+      { value: "Coordinate-level", label: "Flood risk scoring" },
+      { value: "5 Agile sprints", label: "Product leadership" },
+    ],
     githubRepo: "BansosSoftwareEngineering/BanSos",
     links: [
       { label: "Repository", href: "https://github.com/BansosSoftwareEngineering/BanSos" },
@@ -81,6 +90,10 @@ export const projects: Project[] = [
       "About 3 points above the strongest individual model",
       "Ran model experimentation and designed the React + Tailwind interface with dynamic UI states",
       "Authored the final project report",
+    ],
+    metrics: [
+      { value: "80.8% accuracy", label: "5-model soft-voting ensemble" },
+      { value: "0.804 macro F1", label: "+3 pts over best single model" },
     ],
     githubRepo: "kacangdisko/Burnout_prediction",
     links: [{ label: "Repository", href: "https://github.com/kacangdisko/Burnout_prediction" }],

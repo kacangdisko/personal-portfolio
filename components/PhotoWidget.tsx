@@ -1,50 +1,32 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { photos, PHOTO_INTERVAL } from "@/content/photos";
+import {
+  slotToXY,
+  WIDGET_H,
+  WIDGET_W,
+  xyToNearestSlot,
+  type Slot,
+  type WidgetGrid,
+} from "@/lib/widgetGrid";
 
-/* Widget geometry. The frame is a fixed 16:9, like a real macOS widget —
-   it never resizes, it only moves between slots. */
-const W = 352;
-const H = Math.round((W * 9) / 16); // 198
-const GAP = 20;
-const PAD = 24;
 const MOBILE = 860;
 
-interface Slot {
-  col: number;
-  row: number;
+interface Props {
+  slot: Slot;
+  topY: number;
+  grid: WidgetGrid;
+  onCommitSlot: (next: Slot) => void;
 }
 
-export default function PhotoWidget() {
+export default function PhotoWidget({ slot, topY, grid, onCommitSlot }: Props) {
   const [index, setIndex] = useState(0);
-  /* Starts in the top-left slot. */
-  const [slot, setSlot] = useState<Slot>({ col: 0, row: 0 });
-  const [grid, setGrid] = useState({ cols: 1, rows: 1 });
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
   const [hovering, setHovering] = useState(false);
 
   const ref = useRef<HTMLElement>(null);
-
-  /* ── Work out how many slots fit, and keep the widget inside them ── */
-  const measure = useCallback(() => {
-    const stage = ref.current?.parentElement;
-    if (!stage) return;
-    const cols = Math.max(1, Math.floor((stage.clientWidth - PAD * 2 + GAP) / (W + GAP)));
-    const rows = Math.max(1, Math.floor((stage.clientHeight - PAD * 2 + GAP) / (H + GAP)));
-    setGrid({ cols, rows });
-    setSlot((s) => ({
-      col: Math.min(s.col, cols - 1),
-      row: Math.min(s.row, rows - 1),
-    }));
-  }, []);
-
-  useEffect(() => {
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [measure]);
 
   /* ── Slideshow. Paused while dragging or while the pointer is over it, so
         a visitor reading a caption is never interrupted. ── */
@@ -54,9 +36,10 @@ export default function PhotoWidget() {
     return () => clearInterval(id);
   }, [drag, hovering]);
 
-  /* ── Dragging, with a snap to the nearest slot on release ── */
+  /* ── Dragging, with a snap/swap on the shared desktop grid on release ── */
   const onPointerDown = (e: React.PointerEvent) => {
     if (window.innerWidth <= MOBILE || e.button !== 0) return;
+    if ((e.target as HTMLElement).closest("button")) return;
 
     const el = ref.current;
     const stage = el?.parentElement;
@@ -69,8 +52,8 @@ export default function PhotoWidget() {
 
     const move = (ev: PointerEvent) => {
       setDrag({
-        x: Math.max(0, Math.min(ev.clientX - stageBox.left - offX, stageBox.width - W)),
-        y: Math.max(0, Math.min(ev.clientY - stageBox.top - offY, stageBox.height - H)),
+        x: Math.max(0, Math.min(ev.clientX - stageBox.left - offX, stageBox.width - WIDGET_W)),
+        y: Math.max(0, Math.min(ev.clientY - stageBox.top - offY, stageBox.height - WIDGET_H)),
       });
     };
 
@@ -78,13 +61,9 @@ export default function PhotoWidget() {
       document.removeEventListener("pointermove", move);
       document.removeEventListener("pointerup", up);
 
-      // Snap: round the dropped position to the nearest slot centre.
       const x = ev.clientX - stageBox.left - offX;
       const y = ev.clientY - stageBox.top - offY;
-      setSlot({
-        col: Math.max(0, Math.min(Math.round((x - PAD) / (W + GAP)), grid.cols - 1)),
-        row: Math.max(0, Math.min(Math.round((y - PAD) / (H + GAP)), grid.rows - 1)),
-      });
+      onCommitSlot(xyToNearestSlot(x, y, grid));
       setDrag(null);
       document.body.style.userSelect = "";
     };
@@ -95,18 +74,16 @@ export default function PhotoWidget() {
     e.preventDefault();
   };
 
-  const left = drag ? drag.x : PAD + slot.col * (W + GAP);
-  const top = drag ? drag.y : PAD + slot.row * (H + GAP);
-
+  const pos = slotToXY(slot, grid);
+  const left = drag ? drag.x : pos.x;
+  const top = drag ? drag.y : topY;
   const current = photos[index];
 
-  /* The snap grid is invisible: the widget simply settles into the nearest
-     slot when released, with no outlines drawn during the drag. */
   return (
     <section
       ref={ref}
       className={`photo-widget${drag ? " is-dragging" : ""}`}
-      style={{ left, top, width: W, height: H }}
+      style={{ left, top, width: WIDGET_W, height: WIDGET_H }}
       onPointerDown={onPointerDown}
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
@@ -119,7 +96,7 @@ export default function PhotoWidget() {
           aria-hidden={i !== index}
         >
           {p.src ? (
-            <Image src={p.src} alt={p.alt} fill sizes="352px" quality={92} />
+            <Image src={p.src} alt={p.alt} fill sizes="320px" quality={92} />
           ) : (
             <div className={`slide-placeholder tone-${i % 4}`}>
               <span>photo {i + 1}</span>
@@ -128,7 +105,23 @@ export default function PhotoWidget() {
         </div>
       ))}
 
+      {photos.length > 1 && (
+        <div className="photo-dots" role="tablist" aria-label="Choose photo">
+          {photos.map((p, i) => (
+            <button
+              key={p.caption}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              aria-label={`Photo ${i + 1}: ${p.caption}`}
+              className={`photo-dot${i === index ? " is-active" : ""}`}
+              onClick={() => setIndex(i)}
+            />
+          ))}
+        </div>
+      )}
+
       <div className="widget-caption">{current.caption}</div>
-  </section>
+    </section>
   );
 }

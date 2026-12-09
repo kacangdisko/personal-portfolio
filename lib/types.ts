@@ -46,6 +46,7 @@ export interface Project {
   imageAlt: string;
   body: string;
   highlights: string[];
+  metrics?: { value: string; label: string }[];
   /** "owner/repo" — enables live GitHub data at build time. Optional. */
   githubRepo?: string;
   links: { label: string; href: string }[];

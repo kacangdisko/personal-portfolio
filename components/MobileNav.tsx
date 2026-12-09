@@ -5,22 +5,22 @@ import { projects } from "@/content/projects";
 import { research } from "@/content/research";
 import { experience, stack } from "@/content/experience";
 import type { ViewKey } from "@/lib/types";
+import { icons } from "./Icons";
 
 interface Props {
   onSelect: (view: ViewKey) => void;
 }
 
-/** Short, lowercase one-liners for the index — terser than the terminal's
-    `help` descriptions, which stay as they are on desktop. */
+/** Concise sentence-case descriptions for each mobile section row. */
 const blurbs: Record<ViewKey, string> = {
-  about: "who I am, what I study",
-  projects: "things I built",
-  research: "conference papers",
-  experience: "roles & activities",
-  stack: "languages & tools",
-  contact: "where to find me",
-  resume: "full formal version",
-  help: "every command",
+  about: "Who I am, what I study",
+  projects: "Things I built",
+  research: "Conference papers",
+  experience: "Roles & activities",
+  stack: "Languages & tools",
+  contact: "Where to find me",
+  resume: "Full formal version",
+  help: "Keyboard & search shortcuts",
 };
 
 /** How many things each section holds, read from the content files so the
@@ -43,20 +43,23 @@ const counts: Partial<Record<ViewKey, number>> = {
 export default function MobileNav({ onSelect }: Props) {
   return (
     <nav className="mobile-sections" aria-label="Sections">
-      <div className="eyebrow">find out more!</div>
+      <div className="mobile-section-heading">Explore</div>
       <ul className="mobile-index">
         {mobileOrder.map((key) => {
           const count = counts[key];
           return (
             <li key={key}>
               <button type="button" className="mobile-index-row" onClick={() => onSelect(key)}>
+                <span className="mobile-index-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">{icons[key]}</svg>
+                </span>
                 <span className="mobile-index-text">
                   <span className="mobile-index-name">
-                    {viewTitles[key]}
+                    <span>{viewTitles[key]}</span>
                     {count !== undefined && (
-                      <sup className="mobile-index-count">
-                        ({String(count).padStart(2, "0")})
-                      </sup>
+                      <span className="mobile-index-count">
+                        {String(count).padStart(2, "0")}
+                      </span>
                     )}
                   </span>
                   <span className="mobile-index-desc">{blurbs[key]}</span>

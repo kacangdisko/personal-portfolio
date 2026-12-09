@@ -1,60 +1,78 @@
 import type { ViewKey } from "@/lib/types";
 import type { JSX } from "react";
 
-/** Single-stroke glyphs, sized and coloured by CSS in .dock-btn svg. */
+/** Duotone frosted-glass glyphs — subtle interior fill paired with crisp stroke. */
 export const icons: Record<ViewKey, JSX.Element> = {
   about: (
     <>
-      <path d="M12 12a4 4 0 100-8 4 4 0 000 8z" />
-      <path d="M4 20a8 8 0 0116 0" />
+      <circle cx="12" cy="8" r="3.6" fill="currentColor" fillOpacity="0.22" />
+      <path
+        d="M5 19.5c.8-3.3 3.6-5.2 7-5.2s6.2 1.9 7 5.2"
+        fill="currentColor"
+        fillOpacity="0.16"
+      />
     </>
   ),
   projects: (
     <>
-      <path d="M3 7l9-4 9 4-9 4-9-4z" />
-      <path d="M3 12l9 4 9-4" />
-      <path d="M3 17l9 4 9-4" />
+      <rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="currentColor" fillOpacity="0.22" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="2" fill="currentColor" fillOpacity="0.12" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="2" fill="currentColor" fillOpacity="0.12" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="2" fill="currentColor" fillOpacity="0.22" />
     </>
   ),
   research: (
     <>
-      <circle cx="11" cy="11" r="6" />
-      <path d="M20 20l-4.5-4.5" />
+      <path
+        d="M4 5.5A2.5 2.5 0 016.5 3H12v16.5H6.5A2.5 2.5 0 004 21V5.5z"
+        fill="currentColor"
+        fillOpacity="0.18"
+      />
+      <path
+        d="M20 5.5A2.5 2.5 0 0017.5 3H12v16.5h5.5A2.5 2.5 0 0120 21V5.5z"
+        fill="currentColor"
+        fillOpacity="0.1"
+      />
     </>
   ),
   experience: (
     <>
-      <circle cx="12" cy="6" r="2.5" />
-      <circle cx="12" cy="18" r="2.5" />
-      <path d="M12 8.5v7" />
-      <path d="M12 12h5a2 2 0 002-2V8" />
+      <rect x="3.5" y="7.5" width="17" height="12" rx="2.5" fill="currentColor" fillOpacity="0.18" />
+      <path d="M8.5 7.5V5.5A1.5 1.5 0 0110 4h4a1.5 1.5 0 011.5 1.5v2" fill="none" />
+      <path d="M3.5 12.5h17" fill="none" />
     </>
   ),
   stack: (
     <>
-      <path d="M8 8l-4 4 4 4" />
-      <path d="M16 8l4 4-4 4" />
-      <path d="M13.5 5l-3 14" />
+      <rect x="6.5" y="6.5" width="11" height="11" rx="2.2" fill="currentColor" fillOpacity="0.2" />
+      <rect x="10" y="10" width="4" height="4" rx="0.8" fill="currentColor" fillOpacity="0.35" />
+      <path
+        d="M9.5 3.5v3M14.5 3.5v3M9.5 17.5v3M14.5 17.5v3M3.5 9.5h3M3.5 14.5h3M17.5 9.5h3M17.5 14.5h3"
+        fill="none"
+      />
     </>
   ),
   contact: (
     <>
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="M3.5 7l8.5 6 8.5-6" />
+      <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="currentColor" fillOpacity="0.18" />
+      <path d="M4.2 7.2l7.8 5.8 7.8-5.8" fill="none" />
     </>
   ),
   resume: (
     <>
-      <path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z" />
-      <path d="M14 3v5h5" />
-      <path d="M9 13h6M9 17h4" />
+      <path
+        d="M14 3.5H7.5A2 2 0 005.5 5.5v13a2 2 0 002 2h9a2 2 0 002-2V8l-4.5-4.5z"
+        fill="currentColor"
+        fillOpacity="0.18"
+      />
+      <path d="M14 3.5V8h4.5M9 12.5h6M9 16h4" fill="none" />
     </>
   ),
   help: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1.1-1.5 2.2" />
-      <path d="M12 17.5h.01" />
-    </>
+    <path
+      d="M18 3a3 3 0 00-3 3v12a3 3 0 003 3 3 3 0 003-3 3 3 0 00-3-3H6a3 3 0 00-3 3 3 3 0 003 3 3 3 0 003-3V6a3 3 0 00-3-3 3 3 0 00-3 3 3 3 0 003 3h12a3 3 0 003-3 3 3 0 00-3-3z"
+      fill="currentColor"
+      fillOpacity="0.14"
+    />
   ),
 };

@@ -11,7 +11,6 @@ export const profile: Profile = {
     "Academically, I really enjoy building products that solve real-world problems I come across in my daily life. They don’t have to be something big. To me, even a simple solution can help others, and just as importantly, teach me something valuable along the way.",
     "I also enjoy academic research. There’s something exciting about diving into a topic, asking questions, and discovering things I didn’t know before.",
     "Outside the classroom, I lead the Education Commission at HIMTI. It’s a role that has taught me more about scheduling, teamwork, and communication than any course ever could. More than that, I’m grateful that HIMTI has given me a community of friends who support one another and a place where we can openly share ideas.",
-    "I also love learning about things that have little to do with my major. Most nights, Brian Cox or Neil deGrasse Tyson ends up being my sleep lullaby, though I’m not entirely sure how much of it actually stays in my head, hehe.",
   ],
 
   education: [

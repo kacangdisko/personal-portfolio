@@ -9,6 +9,11 @@ interface Props {
   onSelect: (view: ViewKey) => void;
 }
 
+const dockLabels: Record<ViewKey, string> = {
+  ...viewTitles,
+  stack: "Stack",
+};
+
 export default function Dock({ activeView, onSelect }: Props) {
   return (
     <nav className="dock" aria-label="Applications">
@@ -19,15 +24,13 @@ export default function Dock({ activeView, onSelect }: Props) {
             type="button"
             className="dock-btn"
             aria-label={viewTitles[key]}
-            aria-current={activeView === key}
+            aria-current={activeView === key ? "page" : undefined}
             onClick={() => onSelect(key)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               {icons[key]}
             </svg>
-            <span className="tip">{viewTitles[key]}</span>
-            <span className="dock-label">{viewTitles[key]}</span>
-            <span className="dot" aria-hidden="true" />
+            <span className="dock-label">{dockLabels[key]}</span>
           </button>
         </span>
       ))}

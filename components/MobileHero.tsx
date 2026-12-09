@@ -3,20 +3,16 @@
 import type { JSX } from "react";
 import { profile } from "@/content/profile";
 import type { ViewKey } from "@/lib/types";
+import { icons } from "./Icons";
 
 interface Props {
   onOpen: (view: ViewKey) => void;
 }
 
-/** Small single-stroke glyphs, in the same visual language as Icons.tsx,
-    for links without a brand mark (see brandLogos below). */
+/** Duotone frosted-glass glyphs matching desktop's Icons.tsx, for links without
+    a brand mark (see brandLogos below). */
 const socialIcons: Record<string, JSX.Element> = {
-  Email: (
-    <>
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="M3.5 7l8.5 6 8.5-6" />
-    </>
-  ),
+  Email: icons.contact,
 };
 
 /** Official brand marks (white versions, in /public/icons) for the services
@@ -45,34 +41,30 @@ export default function MobileHero({ onOpen }: Props) {
         <span className="name-shine name-first">{firstName}</span>
         {restOfName && <span className="name-shine name-rest">{restOfName}</span>}
       </h1>
-      <div className="mobile-hero-tagline">{profile.tagline}</div>
+      <div className="mobile-hero-tagline">Computer Science | Intelligent Systems</div>
 
       <div className="mobile-hero-actions">
-        {/* Styled as terminal commands — a nod to the desktop's terminal,
-            which phones don't get. The aria-labels keep the plain names for
-            screen readers; the blinking cursor marks the main action. */}
         <button
           type="button"
-          className="term-btn term-btn-mint"
+          className="mobile-action-btn mobile-action-primary"
           aria-label="View Projects"
           onClick={() => onOpen("projects")}
         >
-          <span className="term-prompt" aria-hidden="true">
-            &gt;
-          </span>
-          view projects
-          <span className="term-cursor" aria-hidden="true" />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            {icons.projects}
+          </svg>
+          <span>View projects</span>
         </button>
         <button
           type="button"
-          className="term-btn term-btn-amber"
-          aria-label="Resume"
+          className="mobile-action-btn"
+          aria-label="View Resume"
           onClick={() => onOpen("resume")}
         >
-          <span className="term-prompt" aria-hidden="true">
-            &gt;
-          </span>
-          view resume
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            {icons.resume}
+          </svg>
+          <span>View resume</span>
         </button>
       </div>
 

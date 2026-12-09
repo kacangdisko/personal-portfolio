@@ -2,42 +2,63 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import MenuBar from "./MenuBar";
-import Terminal from "./Terminal";
 import AppWindow from "./AppWindow";
 import Dock from "./Dock";
 import MobileNav from "./MobileNav";
 import MobileHero from "./MobileHero";
 import MobileDesktopHint from "./MobileDesktopHint";
 import PhotoWidget from "./PhotoWidget";
+import SpotifyWidget from "./SpotifyWidget";
+import SpotlightStage from "./SpotlightStage";
 import OrbitalSky from "./OrbitalSky";
 import NeuralSky from "./NeuralSky";
 import { commandLookup } from "@/content/commands";
 import { useSpotify } from "@/lib/useSpotify";
+import {
+  clampWidgetSlots,
+  measureWidgetGrid,
+  resolveExpandedLayout,
+  sameSlot,
+  type Slot,
+  type WidgetGrid,
+} from "@/lib/widgetGrid";
 import type { RepoStats, ViewKey } from "@/lib/types";
-
-type Focus = "terminal" | "app";
 
 const MOBILE = 860;
 const MIN_W = 340;
 const MIN_H = 220;
 
+const INITIAL_GRID: WidgetGrid = {
+  cols: 3,
+  rows: 3,
+  colStep: 336,
+  rowStep: 196,
+  stageWidth: 1200,
+  stageHeight: 720,
+};
+
 export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
   const [activeView, setActiveView] = useState<ViewKey | null>(null);
-  const [focus, setFocus] = useState<Focus>("terminal");
   const [cosmicFocus, setCosmicFocus] = useState(false);
   const [cosmicAnimating, setCosmicAnimating] = useState(false);
-  const [spotifyOpen, setSpotifyOpen] = useState(false);
+  const [spotifyExpanded, setSpotifyExpanded] = useState(false);
+  const [spotifyHeight, setSpotifyHeight] = useState(124);
   const { data: spotify } = useSpotify();
+
+  /* Shared desktop widget grid: PhotoWidget starts top-left (0, 0) and
+     SpotifyWidget starts right below it (0, 1). */
+  const [widgetGrid, setWidgetGrid] = useState<WidgetGrid>(INITIAL_GRID);
+  const [widgetSlots, setWidgetSlots] = useState<{ photo: Slot; spotify: Slot }>({
+    photo: { col: 0, row: 0 },
+    spotify: { col: 0, row: 1 },
+  });
+
   const stageRef = useRef<HTMLElement>(null);
   const cosmicTimerRef = useRef<number | null>(null);
 
-  /* Mobile gets its own layout entirely: no terminal, no orbital-sky/pulsar
-     animation, and the dock becomes a menu sheet instead of an icon grid —
-     none of which is a CSS-only swap, so it's tracked in state and the
-     components are swapped outright. Starts false (matching the server's
-     render) and is corrected right after mount, the same pattern MenuBar
-     uses for the clock and mute state, so the desktop's own first render
-     is never touched. */
+  /* Mobile gets its own layout entirely: no spotlight bar, no orbital-sky/pulsar
+     animation, and the dock becomes a section list. Starts false (matching SSR)
+     and updates right after mount. */
   const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia(`(max-width: ${MOBILE}px)`);
@@ -47,18 +68,24 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  /* Tracks whether the one-time desktop-hint overlay is currently showing,
-     reported up from MobileDesktopHint so the scroll lock below can account
-     for it. A shared link can open straight to a section (see the hash
-     effect further down) on someone's very first mobile visit, so the hint
-     and an open window can legitimately be up at the same time — the lock
-     has to hold until BOTH are gone, not just whichever one closes first. */
+  /* Measure the shared desktop widget grid and keep both widgets inside bounds
+     without ever overlapping on resize. */
+  const measureGrid = useCallback(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const nextGrid = measureWidgetGrid(stage.clientWidth, stage.clientHeight);
+    setWidgetGrid(nextGrid);
+    setWidgetSlots((prev) => clampWidgetSlots(prev.photo, prev.spotify, nextGrid));
+  }, []);
+
+  useEffect(() => {
+    measureGrid();
+    window.addEventListener("resize", measureGrid);
+    return () => window.removeEventListener("resize", measureGrid);
+  }, [measureGrid]);
+
   const [hintVisible, setHintVisible] = useState(false);
 
-  /* On mobile, an open window — or the desktop-hint overlay — is a
-     full-screen sheet, and the page behind it shouldn't still scroll (or
-     rubber-band) underneath. Guarded by isMobile, so this never touches the
-     desktop's own scroll behaviour. */
   useEffect(() => {
     if (!isMobile || (!activeView && !hintVisible)) return;
     document.body.style.overflow = "hidden";
@@ -69,7 +96,9 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
 
   const setCosmicMode = useCallback((active: boolean) => {
     const elements = Array.from(
-      document.querySelectorAll<HTMLElement>(".menubar, .photo-widget, .win, .dock"),
+      document.querySelectorAll<HTMLElement>(
+        ".menubar, .photo-widget, .spotify-widget, .spotlight-stage, .win, .dock",
+      ),
     );
 
     if (cosmicTimerRef.current) window.clearTimeout(cosmicTimerRef.current);
@@ -79,7 +108,7 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
       : 1120;
 
     if (active) {
-      setSpotifyOpen(false);
+      setSpotifyExpanded(false);
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       elements.forEach((element, index) => {
@@ -87,8 +116,6 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
         let x = 0;
         let y = 0;
         if (element.classList.contains("menubar")) {
-          // A full-width bar is equally close to both side edges; forcing it
-          // upward preserves the desktop's spatial hierarchy during focus.
           y = -box.bottom - 48;
         } else {
           const distances = [box.left, vw - box.right, box.top, vh - box.bottom];
@@ -132,13 +159,11 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
 
   const open = useCallback((view: ViewKey) => {
     setActiveView(view);
-    setFocus("app");
     history.replaceState(null, "", `#${view}`);
   }, []);
 
   const close = useCallback(() => {
     setActiveView(null);
-    setFocus("terminal");
     history.replaceState(null, "", window.location.pathname);
   }, []);
 
@@ -148,21 +173,37 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
     const hit = commandLookup[hash];
     if (hit?.view) {
       setActiveView(hit.view);
-      setFocus("app");
     }
   }, []);
 
-  /* Clicking the dock icon of the open app closes it — with one window at a
-     time, the dock has to toggle or you get stuck reopening what is open. */
   const onDockSelect = (view: ViewKey) => {
     if (activeView === view) close();
     else open(view);
   };
 
-  /* ── Dragging and resizing ──────────────────────────────────────────────
-     One delegated listener on the stage handles both. A window starts with
-     percentage CSS positioning; the first interaction converts it to pixels
-     so the two never fight. */
+  /* Widget slot commit with automatic swap on collision. */
+  const commitPhotoSlot = useCallback((next: Slot) => {
+    setSpotifyExpanded(false);
+    setWidgetSlots((prev) =>
+      sameSlot(next, prev.spotify)
+        ? { photo: next, spotify: prev.photo }
+        : { photo: next, spotify: prev.spotify },
+    );
+  }, []);
+
+  const commitSpotifySlot = useCallback((next: Slot) => {
+    setWidgetSlots((prev) =>
+      sameSlot(next, prev.photo)
+        ? { photo: prev.spotify, spotify: next }
+        : { photo: prev.photo, spotify: next },
+    );
+  }, []);
+
+  const toggleSpotifyExpanded = useCallback(() => setSpotifyExpanded((v) => !v), []);
+  const collapseSpotify = useCallback(() => setSpotifyExpanded(false), []);
+  const expandSpotify = useCallback(() => setSpotifyExpanded(true), []);
+
+  /* ── Dragging and resizing windows ──────────────────────────────────── */
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -190,7 +231,6 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
           }
         : null;
 
-      // Pin the window in pixels relative to the stage before moving it.
       const startL = box.left - stageBox.left;
       const startT = box.top - stageBox.top;
       const startW = box.width;
@@ -212,8 +252,6 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
         const dy = ev.clientY - startY;
 
         if (!dir) {
-          // The stage reaches the viewport bottom. Only the dock itself is an
-          // obstacle, so windows can use the empty space on either side of it.
           const x = Math.max(0, Math.min(startL + dx, stageBox.width - startW));
           let y = Math.max(0, Math.min(startT + dy, stageBox.height - startH));
           const hitsDock =
@@ -244,7 +282,6 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
           t = startT + dy;
         }
 
-        // Clamp to the minimum, anchoring the opposite edge.
         if (w < MIN_W) {
           if (dir.includes("w")) l = startL + (startW - MIN_W);
           w = MIN_W;
@@ -254,7 +291,6 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
           h = MIN_H;
         }
 
-        // Clamp to the stage so a window cannot be dragged out of reach.
         if (l < 0) {
           w += l;
           l = 0;
@@ -299,9 +335,13 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
     return () => stage.removeEventListener("pointerdown", onPointerDown);
   }, []);
 
-  const toggleSpotify = useCallback(() => setSpotifyOpen((o) => !o), []);
-  const closeSpotify = useCallback(() => setSpotifyOpen(false), []);
-  const openSpotify = useCallback(() => setSpotifyOpen(true), []);
+  const { effectivePhotoSlot, spotifyTopY, photoTopY } = resolveExpandedLayout(
+    widgetSlots.photo,
+    widgetSlots.spotify,
+    spotifyExpanded,
+    widgetGrid,
+    spotifyHeight,
+  );
 
   return (
     <div
@@ -310,44 +350,45 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
       }`}
     >
       <div className="wallpaper" aria-hidden="true">
-        {/* Mobile's stand-in for the orbital sky: a firing neural network.
-            Paused while a section sheet covers the screen. */}
         {isMobile && <NeuralSky paused={!!activeView} />}
       </div>
       {!isMobile && <OrbitalSky onCosmicFocus={setCosmicMode} />}
 
-      <MenuBar
-        spotify={spotify}
-        spotifyOpen={spotifyOpen}
-        onToggleSpotify={toggleSpotify}
-        onCloseSpotify={closeSpotify}
-      />
+      <MenuBar />
 
       {isMobile && <MobileDesktopHint onVisibleChange={setHintVisible} />}
 
       <main className="stage" ref={stageRef}>
-        {/* Sits in the background layer: windows always paint on top of it. */}
-        <PhotoWidget />
+        <PhotoWidget
+          slot={effectivePhotoSlot}
+          topY={photoTopY}
+          grid={widgetGrid}
+          onCommitSlot={commitPhotoSlot}
+        />
+
+        <SpotifyWidget
+          data={spotify}
+          slot={widgetSlots.spotify}
+          topY={spotifyTopY}
+          grid={widgetGrid}
+          expanded={spotifyExpanded}
+          onToggleExpanded={toggleSpotifyExpanded}
+          onCollapse={collapseSpotify}
+          onCommitSlot={commitSpotifySlot}
+          onHeightChange={setSpotifyHeight}
+        />
 
         {isMobile ? (
           <>
-            {/* Stands in for the terminal's boot intro, which isn't
-                rendered on mobile at all — plus the landing content a
-                phone visitor would otherwise have to dig for. */}
             <MobileHero onOpen={open} />
-            {/* Every section laid out in the normal page flow — scroll to
-                see them all — rather than behind a menu button. An open
-                window is a full-screen sheet regardless of where in the
-                flow this sits. */}
             <MobileNav onSelect={onDockSelect} />
           </>
         ) : (
-          <Terminal
-            onOpen={open}
-            onFocus={() => setFocus("terminal")}
-            isActive={focus === "terminal"}
+          <SpotlightStage
+            hidden={Boolean(activeView)}
             spotify={spotify}
-            onOpenSpotify={openSpotify}
+            onOpenView={open}
+            onExpandSpotify={expandSpotify}
           />
         )}
 
@@ -355,8 +396,8 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
           <AppWindow
             view={activeView}
             repoStats={repoStats}
-            isActive={focus === "app"}
-            onFocus={() => setFocus("app")}
+            isActive
+            onFocus={() => {}}
             onClose={close}
             onNavigate={open}
           />

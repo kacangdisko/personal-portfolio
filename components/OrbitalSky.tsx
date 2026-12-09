@@ -135,7 +135,9 @@ export default function OrbitalSky({ onCosmicFocus }: Props) {
     const blockedByInterface = (target: EventTarget | null) =>
       target instanceof Element &&
       Boolean(
-        target.closest("button, a, input, .win, .dock, .menubar, .photo-widget, .spotify-popover"),
+        target.closest(
+          "button, a, input, .win, .dock, .menubar, .photo-widget, .spotify-widget, .spotlight-stage",
+        ),
       );
 
     const onPointerMove = (event: PointerEvent) => {
