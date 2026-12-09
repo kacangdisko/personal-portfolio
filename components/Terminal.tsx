@@ -5,12 +5,14 @@ import { profile } from "@/content/profile";
 import { commandLookup, eggs, viewTitles } from "@/content/commands";
 import { completeCommand, nearestCommand } from "@/lib/fuzzy";
 import ResizeHandles from "./ResizeHandles";
-import type { ViewKey } from "@/lib/types";
+import type { SpotifyPayload, ViewKey } from "@/lib/types";
 
 interface Props {
   onOpen: (view: ViewKey) => void;
   onFocus: () => void;
   isActive: boolean;
+  spotify: SpotifyPayload | null;
+  onOpenSpotify: () => void;
 }
 
 /** A line before it is given an id. Kept separate so `push` stays type-safe:
@@ -29,7 +31,13 @@ const Prompt = () => (
   </>
 );
 
-export default function Terminal({ onOpen, onFocus, isActive }: Props) {
+export default function Terminal({
+  onOpen,
+  onFocus,
+  isActive,
+  spotify,
+  onOpenSpotify,
+}: Props) {
   const [lines, setLines] = useState<Line[]>([]);
   const [value, setValue] = useState("");
   const [booting, setBooting] = useState(true);
@@ -150,6 +158,22 @@ export default function Terminal({ onOpen, onFocus, isActive }: Props) {
       }
 
       const hit = commandLookup[cmd];
+      if (hit?.name === "music") {
+        if (spotify?.configured && spotify.track) {
+          const prefix = spotify.isPlaying ? "currently listening to" : "last listened to";
+          push({
+            kind: "text",
+            text: `${prefix}: ${spotify.track.name} by ${spotify.track.artist}`,
+            cls: "dim",
+          });
+          onOpenSpotify();
+        } else {
+          push({ kind: "text", text: "spotify is offline right now.", cls: "dim" });
+        }
+        push({ kind: "spacer" });
+        return;
+      }
+
       if (hit?.view) {
         push({ kind: "text", text: `opening ${viewTitles[hit.view]}…`, cls: "dim" });
         push({ kind: "spacer" });
@@ -166,7 +190,7 @@ export default function Terminal({ onOpen, onFocus, isActive }: Props) {
       );
       push({ kind: "spacer" });
     },
-    [onOpen, push],
+    [onOpen, onOpenSpotify, push, spotify],
   );
 
   const runChip = (cmd: string) => execute(cmd);

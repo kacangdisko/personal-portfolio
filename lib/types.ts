@@ -103,3 +103,24 @@ export interface RepoStat {
 }
 
 export type RepoStats = Record<string, RepoStat>;
+
+export interface SpotifyTrack {
+  id: string;
+  uri: string;
+  name: string;
+  artist: string;
+  album: string;
+  albumArt: string | null;
+  durationMs: number;
+  url: string;
+  playedAt?: string;
+}
+
+export interface SpotifyPayload {
+  configured: boolean;
+  isPlaying: boolean;
+  progressMs?: number;
+  track: SpotifyTrack | null;
+  recent: SpotifyTrack[];
+  fetchedAt: string;
+}

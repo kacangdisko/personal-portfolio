@@ -134,7 +134,9 @@ export default function OrbitalSky({ onCosmicFocus }: Props) {
 
     const blockedByInterface = (target: EventTarget | null) =>
       target instanceof Element &&
-      Boolean(target.closest("button, a, input, .win, .dock, .menubar, .photo-widget"));
+      Boolean(
+        target.closest("button, a, input, .win, .dock, .menubar, .photo-widget, .spotify-popover"),
+      );
 
     const onPointerMove = (event: PointerEvent) => {
       if (phaseRef.current !== "orbit") return;

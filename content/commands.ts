@@ -44,6 +44,12 @@ export const commands: Command[] = [
     desc: "Full formal version of me.",
   },
   {
+    name: "music",
+    view: null,
+    aliases: ["spotify", "nowplaying", "np"],
+    desc: "What I'm listening to on Spotify.",
+  },
+  {
     name: "help",
     view: "help",
     aliases: ["?", "commands", "menu"],

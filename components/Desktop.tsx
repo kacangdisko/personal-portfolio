@@ -12,6 +12,7 @@ import PhotoWidget from "./PhotoWidget";
 import OrbitalSky from "./OrbitalSky";
 import NeuralSky from "./NeuralSky";
 import { commandLookup } from "@/content/commands";
+import { useSpotify } from "@/lib/useSpotify";
 import type { RepoStats, ViewKey } from "@/lib/types";
 
 type Focus = "terminal" | "app";
@@ -25,6 +26,8 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
   const [focus, setFocus] = useState<Focus>("terminal");
   const [cosmicFocus, setCosmicFocus] = useState(false);
   const [cosmicAnimating, setCosmicAnimating] = useState(false);
+  const [spotifyOpen, setSpotifyOpen] = useState(false);
+  const { data: spotify } = useSpotify();
   const stageRef = useRef<HTMLElement>(null);
   const cosmicTimerRef = useRef<number | null>(null);
 
@@ -76,6 +79,7 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
       : 1120;
 
     if (active) {
+      setSpotifyOpen(false);
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       elements.forEach((element, index) => {
@@ -295,6 +299,10 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
     return () => stage.removeEventListener("pointerdown", onPointerDown);
   }, []);
 
+  const toggleSpotify = useCallback(() => setSpotifyOpen((o) => !o), []);
+  const closeSpotify = useCallback(() => setSpotifyOpen(false), []);
+  const openSpotify = useCallback(() => setSpotifyOpen(true), []);
+
   return (
     <div
       className={`desk${cosmicFocus ? " is-cosmic-focus" : ""}${
@@ -308,7 +316,12 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
       </div>
       {!isMobile && <OrbitalSky onCosmicFocus={setCosmicMode} />}
 
-      <MenuBar />
+      <MenuBar
+        spotify={spotify}
+        spotifyOpen={spotifyOpen}
+        onToggleSpotify={toggleSpotify}
+        onCloseSpotify={closeSpotify}
+      />
 
       {isMobile && <MobileDesktopHint onVisibleChange={setHintVisible} />}
 
@@ -333,6 +346,8 @@ export default function Desktop({ repoStats }: { repoStats: RepoStats }) {
             onOpen={open}
             onFocus={() => setFocus("terminal")}
             isActive={focus === "terminal"}
+            spotify={spotify}
+            onOpenSpotify={openSpotify}
           />
         )}
 
