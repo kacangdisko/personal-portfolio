@@ -53,12 +53,17 @@ export const stack: StackGroup[] = [
       "Transformers",
       "LoRA / PEFT",
       "Multimodal AI",
+      "time-series forecasting",
       "seq2seq fine-tuning",
     ],
   },
   {
+    group: "Data Analysis & Visualisation",
+    items: ["Excel", "Power BI", "Tableau", "pandas"],
+  },
+  {
     group: "Engineering",
-    items: ["FastAPI", "Git", "React", "Tailwind CSS"],
+    items: ["Git", "React", "Tailwind CSS", "Docker", "FastAPI", "Streamlit"],
   },
   {
     group: "Design",

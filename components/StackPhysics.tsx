@@ -36,8 +36,17 @@ const TOOL_NOTES: Record<string, string> = {
   Transformers: "Fine-tuning and benchmarking T5, FLAN-T5, and BART models.",
   "LoRA / PEFT": "Parameter-efficient ViT adaptation for low-data medical imaging (ICISS 2026).",
   "Multimodal AI": "Exploring vision-language models and applied intelligent systems.",
+  "time-series forecasting":
+    "Forecasting 1.34M Indonesian food prices across LightGBM, Chronos-2, TimesFM, and Moirai (NADI).",
   "seq2seq fine-tuning": "Generational style transfer across a 24,885-pair parallel corpus.",
+  Excel: "Spreadsheet analysis, data cleaning, and structured reporting.",
+  "Power BI": "Interactive business intelligence dashboards and visual data exploration.",
+  Tableau: "Data visualisation and analytical dashboard storytelling.",
+  pandas: "Data wrangling, food price pipelines (NADI), and geospatial flood scoring (BanSos).",
   FastAPI: "Coordinate-level flood risk scoring API powering BanSos.",
+  Docker: "Containerised deployments and reproducible environments for BanSos with CI/CD.",
+  Streamlit:
+    "Interactive NADI forecasting dashboard with regional spillover analysis and Gemini text-to-SQL.",
   Git: "Version control, team workflows, and GitHub Actions CI/CD.",
   React: "Interactive web apps including BanSos, BurnoutCheck, and this portfolio.",
   "Tailwind CSS": "Rapid UI styling and dynamic state layouts for BurnoutCheck.",
@@ -169,8 +178,10 @@ export default function StackPhysics() {
 
     const initBodies = () => {
       const aw = arena.clientWidth || 620;
-      const ah = arena.clientHeight || 310;
+      const ah = arena.clientHeight || 330;
       const cols = Math.max(3, Math.floor((aw - 32) / 135));
+      const rows = Math.ceil(tools.length / cols);
+      const rowStep = Math.min(48, Math.max(34, (ah - 64) / Math.max(1, rows - 1)));
 
       bodiesRef.current = tools.map((tool, i) => {
         const el = pillRefs.current[i];
@@ -185,7 +196,7 @@ export default function StackPhysics() {
           aw - w * 0.5 - WALL_PAD,
         );
         const y = clamp(
-          34 + row * 48 + (Math.random() - 0.5) * 12,
+          30 + row * rowStep + (Math.random() - 0.5) * 10,
           h * 0.5 + WALL_PAD,
           ah - h * 0.5 - WALL_PAD,
         );
